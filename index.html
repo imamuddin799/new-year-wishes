@@ -2583,6 +2583,56 @@
       padding-right: 10px;
     }
   }
+
+  .share-grid,
+  .share-nav {
+    display: grid;
+    gap: 10px;
+    max-width: 460px;
+    margin: 22px auto 0;
+  }
+
+  .share-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .share-grid .wide {
+    grid-column: 1 / -1;
+  }
+
+  .share-nav {
+    grid-template-columns: repeat(3, 1fr);
+    padding-top: 18px;
+    border-top: 1px solid var(--surface-border);
+  }
+
+  .share-grid .btn,
+  .share-nav .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 50px;
+    padding: 10px 12px;
+  }
+
+  .share-nav .btn {
+    flex-direction: column;
+    gap: 2px;
+    border-radius: 16px;
+    font-size: .8rem;
+  }
+
+  .env-letter.pullable {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .letter-page {
+    max-height: none !important;
+  }
 </style>
 
 <body data-theme="gold"><noscript>
@@ -2666,10 +2716,19 @@
             <h2>Spread some happiness ✨</h2>
             <p class="lead">Share this link with someone special.</p>
             <div class="share-url" id="generatedUrl"></div>
-            <div class="actions"><button class="btn btn-primary" id="shareWhatsapp">Share on WhatsApp</button> <button class="btn btn-secondary" id="copyLink">Copy link</button> <button class="btn btn-secondary" id="nativeShare">More sharing options</button> <button class="btn btn-secondary" id="previewGreeting">Preview as recipient ↗</button></div>
-            <div class="actions" style="margin-top:12px"><button class="btn btn-secondary" id="saveCardFromShare">🖼 Save as card image</button></div>
+            <div class="share-grid">
+              <button class="btn btn-primary wide" id="shareWhatsapp">💬 Share on WhatsApp</button>
+              <button class="btn btn-secondary" id="copyLink">🔗 Copy link</button>
+              <button class="btn btn-secondary" id="nativeShare">📤 More options</button>
+              <button class="btn btn-secondary" id="previewGreeting">👀 Preview</button>
+              <button class="btn btn-secondary" id="saveCardFromShare">🖼️ Save card</button>
+            </div>
             <p class="hint" id="shareStatus" role="status"></p>
-            <div class="actions"><button class="btn btn-secondary" id="editAgain">← Edit greeting</button><button class="btn btn-secondary" id="makeAnother">Create another</button><button class="btn btn-secondary" id="homeFromShare">Home</button></div>
+            <div class="share-nav">
+              <button class="btn btn-secondary" id="editAgain">✏️ <span>Edit</span></button>
+              <button class="btn btn-secondary" id="makeAnother">➕ <span>New</span></button>
+              <button class="btn btn-secondary" id="homeFromShare">🏠 <span>Home</span></button>
+            </div>
           </div>
         </div>
       </section>
@@ -2740,7 +2799,7 @@
         midnight: [210, 190, 260, 45, 170]
       },
       MAX_CUSTOM = 180,
-      AUTO_WAIT = 12e3,
+      AUTO_WAIT = 2e4,
       $ = e => document.getElementById(e),
       RM = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : {
         matches: !1
@@ -4008,15 +4067,64 @@
           };
           e.addEventListener("pointerup", s), e.addEventListener("pointercancel", s), e.addEventListener("keydown", e => {
             "Enter" !== e.key && " " !== e.key && "ArrowDown" !== e.key || (e.preventDefault(), n())
-          }), later(n, AUTO_WAIT)
+          })
         }, 4200)
       } else if (3 === currentStage) {
         n.innerHTML = `\n          <div class="stage-kicker">A few words, chosen for you</div>\n          <h1 class="stage-title compact" tabindex="-1">A letter<br>for you...</h1>\n          <div class="env-wrap${t.land?" land":""}" id="envWrap" role="button" tabindex="0" aria-label="Break the wax seal and open the letter">\n            <div class="env">\n              <div class="env-back"></div>\n              <div class="env-letter"><small>A personal note</small><strong>${greeting.to?"For "+escapeHtml(greeting.to):"For someone special"}</strong></div>\n              <div class="env-front"><svg viewBox="0 0 400 264" preserveAspectRatio="none" aria-hidden="true">\n                <defs>\n                  <linearGradient id="eL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6d3a8"/><stop offset="1" stop-color="#f3e6c8"/></linearGradient>\n                  <linearGradient id="eR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#d6c08e"/><stop offset="1" stop-color="#eedfbc"/></linearGradient>\n                  <linearGradient id="eB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d9c496"/><stop offset="1" stop-color="#f6ecd2"/></linearGradient>\n                </defs>\n                <path d="M0 0 L200 143 L0 264Z" fill="url(#eL)"/><path d="M400 0 L200 143 L400 264Z" fill="url(#eR)"/>\n                <path d="M0 264 L200 134 L400 264Z" fill="url(#eB)"/>\n                <path d="M0 264 L200 134 L400 264" fill="none" stroke="rgba(90,60,20,.22)" stroke-width="1.4"/><path d="M0 0 L200 143 M400 0 L200 143" stroke="rgba(90,60,20,.18)" stroke-width="1.2"/>\n              </svg></div>\n              <div class="env-flap"><i class="flap-out"></i><i class="flap-in"></i></div>\n              <div class="seal"><i class="l">${escapeHtml(initialOf(greeting.from))}</i><i class="r">${escapeHtml(initialOf(greeting.from))}</i></div>\n            </div>\n          </div>\n          <p class="stage-copy">Some wishes deserve more than a few words.</p>`, t.land && later(() => {
           Sound.thud(), Sound.haptic(16)
         }, 850);
         const e = $("envWrap"),
+          enablePull = () => {
+            const c = e.querySelector(".env-letter"),
+              h = n.querySelector(".gesture-hint");
+            let y = null,
+              dy = 0,
+              done = false;
+            const open = () => {
+              if (done) return;
+              done = true;
+              c.style.transition = "transform .6s ease-in, opacity .4s .2s";
+              c.style.transform = "translateY(-80vh)";
+              c.style.opacity = "0";
+              Sound.slide();
+              later(() => showGreetingStage(4), 600);
+            };
+            const release = () => {
+              if (y === null || done) return;
+              y = null;
+              if (dy < -50) return open();
+              c.style.transition = "transform .4s";
+              c.style.transform = "translateY(-56%)";
+            };
+            c.classList.add("pullable");
+            c.setAttribute("role", "button");
+            c.setAttribute("tabindex", "0");
+            c.setAttribute("aria-label", "Pull the card out of the envelope");
+            if (h) h.textContent = "Pull the card out of the envelope";
+            c.addEventListener("pointerdown", v => {
+              y = v.clientY, dy = 0, c.style.transition = "none";
+              c.setPointerCapture(v.pointerId);
+            });
+            c.addEventListener("pointermove", v => {
+              if (y === null || done) return;
+              dy = Math.min(0, v.clientY - y);
+              c.style.transform = "translateY(calc(-56% + " + dy + "px))";
+            });
+            c.addEventListener("pointerup", release);
+            c.addEventListener("pointercancel", release);
+            c.addEventListener("keydown", v => {
+              if (["Enter", " ", "ArrowUp"].includes(v.key)) v.preventDefault(), open();
+            });
+          },
           a = () => {
-            e.classList.contains("opened") || (e.classList.add("opened"), e.setAttribute("aria-label", "Letter opened."), Sound.crack(), Sound.haptic([30, 30, 12]), later(() => Sound.flap(), 350), later(() => Sound.slide(), 1e3), later(() => showGreetingStage(4), 2900))
+            if (e.classList.contains("opened")) return;
+            e.classList.add("opened");
+            e.removeAttribute("role");
+            e.removeAttribute("tabindex");
+            Sound.crack(), Sound.haptic([30, 30, 12]);
+            later(() => Sound.flap(), 350);
+            later(() => Sound.slide(), 1e3);
+            later(enablePull, 1800);
           };
         e.addEventListener("click", a), e.addEventListener("keydown", e => {
           "Enter" !== e.key && " " !== e.key || (e.preventDefault(), a())
@@ -4102,7 +4210,7 @@
           o.measureText(n).width > a && t ? (i.push(t), t = e) : t = n
         }), t && i.push(t)
       });
-      const l = Math.max(4, Math.floor(n / r));
+      const l = (greeting.message || "").length < 300 ? Math.max(1, i.length) : Math.max(4, Math.floor(n / r));
       letterPages = [];
       for (let e = 0; e < i.length; e += l) {
         const t = i.slice(e, e + l);
